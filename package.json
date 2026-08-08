@@ -1,0 +1,19 @@
+{
+  "name": "serverless-intelligent-contact-system",
+  "version": "1.0.0",
+  "description": "A secure serverless contact system built with AWS",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test",
+    "validate": "sam validate --lint",
+    "build": "sam build"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1106.0",
+    "@aws-sdk/lib-dynamodb": "^3.1106.0"
+  }
+}

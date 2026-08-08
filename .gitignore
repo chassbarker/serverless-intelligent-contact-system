@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# AWS SAM build output
+.aws-sam/
+
+# Local environment variables
+.env
+.env.*
+
+# Logs
+*.log
+npm-debug.log*
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Local AWS SAM deployment settings
+samconfig.toml
