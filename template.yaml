@@ -1,0 +1,142 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Secure serverless contact system using API Gateway, Lambda, and DynamoDB.
+
+Parameters:
+  AllowedOrigin:
+    Type: String
+    Default: http://localhost:3000
+    Description: Website origin permitted to submit contact requests.
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures:
+      - arm64
+    MemorySize: 128
+    Timeout: 5
+    Tracing: PassThrough
+    Tags:
+      Project: serverless-intelligent-contact-system
+      Environment: dev
+
+Resources:
+  ContactApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: dev
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref AllowedOrigin
+        AllowHeaders:
+          - Content-Type
+        AllowMethods:
+          - POST
+        MaxAge: 300
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 5
+        ThrottlingRateLimit: 2
+
+  ContactMessagesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: serverless-contact-messages-dev
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: messageId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: messageId
+          KeyType: HASH
+      SSESpecification:
+        SSEEnabled: true
+      Tags:
+        - Key: Project
+          Value: serverless-intelligent-contact-system
+        - Key: Environment
+          Value: dev
+
+  ContactFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: serverless-contact-system-dev
+      CodeUri: .
+      Handler: src/app.handler
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref ContactMessagesTable
+      Policies:
+        - Statement:
+            - Sid: WriteContactMessages
+              Effect: Allow
+              Action:
+                - dynamodb:PutItem
+              Resource: !GetAtt ContactMessagesTable.Arn
+      LoggingConfig:
+        LogFormat: JSON
+        ApplicationLogLevel: INFO
+        SystemLogLevel: WARN
+      Events:
+        ContactSubmission:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ContactApi
+            Path: /contact
+            Method: POST
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - src/app.js
+        Minify: false
+        Sourcemap: false
+        Target: es2022
+
+  ContactFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${ContactFunction}
+      RetentionInDays: 14
+      Tags:
+        - Key: Project
+          Value: serverless-intelligent-contact-system
+        - Key: Environment
+          Value: dev
+
+  ContactFunctionErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: serverless-contact-system-dev-errors
+      AlarmDescription: Alerts when the contact Lambda function reports an error.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ContactFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      DatapointsToAlarm: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      Tags:
+        - Key: Project
+          Value: serverless-intelligent-contact-system
+        - Key: Environment
+          Value: dev
+
+Outputs:
+  ContactApiEndpoint:
+    Description: Development contact submission endpoint.
+    Value: !Sub https://${ContactApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/dev/contact
+
+  ContactTableName:
+    Description: DynamoDB table used for contact submissions.
+    Value: !Ref ContactMessagesTable
+
+  ContactFunctionName:
+    Description: Lambda function processing contact submissions.
+    Value: !Ref ContactFunction
