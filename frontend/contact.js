@@ -1,6 +1,7 @@
 "use strict";
 
-const API_ENDPOINT = "REPLACE_WITH_AWS_API_ENDPOINT";
+const API_ENDPOINT =
+  "https://1m0bc1il38.execute-api.us-east-1.amazonaws.com/dev/contact";
 
 const form = document.querySelector("#contact-form");
 const submitButton = document.querySelector("#submit-button");
