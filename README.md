@@ -8,7 +8,7 @@ A secure, event-driven contact system built with AWS serverless services. The ap
 
 [Open the contact system](https://chassbarker.github.io/serverless-intelligent-contact-system/frontend/)
 
-The demo will become available after GitHub Pages is enabled for the repository.
+The live frontend submits validated inquiries to the deployed AWS serverless backend.
 
 ## Architecture
 
