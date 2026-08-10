@@ -40,7 +40,7 @@ flowchart LR
 ## Inquiry Categories
 
 | Category | Example keywords |
-|---|---|
+| --- | --- |
 | `project-inquiry` | project, website, development, quote |
 | `support` | help, error, problem, issue |
 | `career` | job, hiring, career, opportunity |
@@ -51,7 +51,7 @@ The classification component is isolated from the Lambda handler so it can later
 ## AWS Services
 
 | Service | Responsibility |
-|---|---|
+| --- | --- |
 | Amazon API Gateway | Receives HTTPS contact submissions |
 | AWS Lambda | Validates, classifies, and processes messages |
 | Amazon DynamoDB | Stores contact records |
@@ -205,6 +205,6 @@ Actual charges depend on traffic, log volume, Region, account eligibility, and o
 
 ## Author
 
-**Chassidy Barker**
+### Chassidy Barker
 
 Cloud computing student and web developer focused on AWS, automation, AI-powered applications, and secure cloud solutions.
